@@ -1,5 +1,16 @@
-const V='ep-v3',A=['/','/app.css','/app.js','/m1.js','/m2.js','/m3.js','/ui.js','/manifest.json','/icon.svg'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.pathname.startsWith('/api/'))return;
-e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('/'))))});
+'use strict';
+var CACHE = 'ecoleplus-v4';
+var FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json'];
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
+  self.skipWaiting();
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }));
+});
+self.addEventListener('fetch', function (e) {
+  if (new URL(e.request.url).pathname.indexOf('/api/') === 0) return;
+  e.respondWith(caches.match(e.request).then(function (r) { return r || fetch(e.request); }));
+});
